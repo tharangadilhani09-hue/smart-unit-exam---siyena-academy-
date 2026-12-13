@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Unit Exam Portal | Siyena Academy (Grade 6 - 11)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
+      background: linear-gradient(135deg, #f0f4ff 0%, #e5edff 50%, #f5f3ff 100%);
+      min-height: 100vh;
+      color: #1e293b;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 10px 30px -5px rgba(30, 41, 59, 0.08);
+    }
+    .circular-chart {
+      display: block;
+      margin: 0 auto;
+      max-width: 180px;
+      max-height: 180px;
+    }
+    .circle-bg {
+      fill: none;
+      stroke: #e2e8f0;
+      stroke-width: 3.2;
+    }
+    .circle {
+      fill: none;
+      stroke-width: 3.2;
+      stroke-linecap: round;
+      transition: stroke-dasharray 1s ease-out;
+    }
+    .percentage {
+      fill: #1e293b;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.55em;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+    .score-sub {
+      fill: #64748b;
+      font-family: 'Noto Sans Sinhala', sans-serif;
+      font-size: 0.24em;
+      text-anchor: middle;
+    }
+    @keyframes pulseSlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .animate-pulse-slow {
+      animation: pulseSlow 2s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 glass-card border-b border-slate-200/70">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div onclick="goHome()" class="flex items-center gap-3 cursor-pointer group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold text-base shadow-md group-hover:scale-105 transition">
+          SA
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-slate-800 text-lg leading-tight">Smart Unit Exam</h1>
+            <span id="cloudStatusBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">
+              ☁️ Supabase Live
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">Siyena Academy • Grade 6 - 11 Online Unit Tests</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openQrModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition">
+          📱 QR Code
+        </button>
+        <button id="homeBtn" onclick="goHome()" class="hidden px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          🏠 මුල් පිටුව
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-4 py-8">
+
+    <!-- VIEW 1: GRADE 6 - 11 HOME -->
+    <section id="viewHome" class="space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold">Siyena Academy • පාඩමෙන් පාඩමට Online Quiz</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">ඔබේ ශ්‍රේණිය තෝරන්න (Grade 6 - 11)</h2>
+        <p class="text-sm text-slate-600">විභාගයට පෙනී සිටීමට හෝ ගුරුවරයා ලෙස ප්‍රශ්න සැකසීමට අදාළ ශ්‍රේණිය ක්ලික් කරන්න. (Supabase Cloud හරහා ඕනෑම Device එකකින් Live පෙනේ).</p>
+      </div>
+
+      <div id="gradeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Grade cards injected by JS -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: ROLE & UNIT SELECTION -->
+    <section id="viewGradeMenu" class="hidden max-w-4xl mx-auto space-y-6">
+      <div class="glass-card rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <span id="selectedGradeBadge" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-semibold">Grade 6</span>
+          <h2 id="selectedGradeTitle" class="text-2xl font-bold text-slate-800 mt-2">6 ශ්‍රේණිය - ඒකක පරීක්ෂණ</h2>
+          <p class="text-sm text-slate-500">ඔබ ශිෂ්‍යයෙක්ද නැතිනම් ගුරුවරයා (Creator) ද යන්න තෝරන්න.</p>
+        </div>
+        <button onclick="goHome()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+          ← ආපසු යන්න
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Student Card -->
+        <div onclick="openStudentUnitSelect()" class="glass-card rounded-2xl p-6 cursor-pointer hover:border-emerald-400 hover:shadow-lg transition group">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+            🎓
+          </div>
+          <h3 class="text-xl font-bold text-slate-800">ශිෂ්‍යයා (Student Mode)</h3>
+          <p class="text-sm text-slate-600 mt-1">ඔබේ නම ඇතුළත් කර අදාළ පාඩමේ (Unit) පරීක්ෂණයට මුහුණ දෙන්න.</p>
+          <div class="mt-4 inline-flex items-center text-emerald-600 font-semibold text-sm">
+            විභාගය ආරම්භ කරන්න →
+          </div>
+        </div>
+
+        <!-- Creator Card -->
+        <div onclick="promptCreatorPassword()" class="glass-card rounded-2xl p-6 cursor-pointer hover:border-indigo-400 hover:shadow-lg transition group">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+            🔐
+          </div>
+          <h3 class="text-xl font-bold text-slate-800">ගුරුවරයා / Creator (ප්‍රශ්න සෑදීමට)</h3>
+          <p class="text-sm text-slate-600 mt-1">Password ඇතුළත් කර Unit 01 සිට ප්‍රශ්න 100ක් දක්වා සාදන්න, කාලය දෙන්න සහ Supabase වෙත Live Save කරන්න.</p>
+          <div class="mt-4 inline-flex items-center text-indigo-600 font-semibold text-sm">
+            Password ඇතුළත් කර පිවිසෙන්න →
+          </div>
+        </div>
+      </div>
+
+      <!-- Available Units Preview for Students -->
+      <div id="studentUnitsBox" class="hidden glass-card rounded-2xl p-6 space-y-4">
+        <h3 class="text-lg font-bold text-slate-800">පවතින පාඩම් (Available Unit Tests)</h3>
+        <div id="studentUnitList" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CREATOR DASHBOARD (QUESTION BUILDER + RESULTS) -->
+    <section id="viewCreator" class="hidden max-w-5xl mx-auto space-y-6">
+      <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-700 text-xs font-bold">CREATOR MODE • SUPABASE SYNC</span>
+          <h2 id="creatorGradeHeading" class="text-xl font-bold text-slate-800 mt-1">6 ශ්‍රේණිය - ප්‍රශ්න සැකසීම</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchCreatorTab('builder')" id="tabBuilderBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold shadow-sm">
+            ✏️ ප්‍රශ්න සාදන්න
+          </button>
+          <button onclick="switchCreatorTab('results')" id="tabResultsBtn" class="px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-sm font-semibold hover:bg-slate-50">
+            📊 ශිෂ්‍ය ලකුණු (Results)
+          </button>
+          <button onclick="exitCreator()" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-600 text-sm font-semibold hover:bg-rose-100">
+            පිටවන්න
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB A: QUESTION BUILDER -->
+      <div id="creatorBuilderTab" class="space-y-6">
+        <!-- Unit & Settings Bar -->
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ඒකකය තෝරන්න (Unit)</label>
+              <select id="unitSelect" onchange="loadUnitForCreator()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="Unit 01">Unit 01 (පළමු පාඩම)</option>
+                <option value="Unit 02">Unit 02 (දෙවන පාඩම)</option>
+                <option value="Unit 03">Unit 03 (තෙවන පාඩම)</option>
+                <option value="Unit 04">Unit 04 (සිව්වන පාඩම)</option>
+                <option value="Unit 05">Unit 05 (පස්වන පාඩම)</option>
+                <option value="Unit 06">Unit 06 (හයවන පාඩම)</option>
+                <option value="Unit 07">Unit 07 (හත්වන පාඩම)</option>
+                <option value="Unit 08">Unit 08 (අටවන පාඩම)</option>
+                <option value="Unit 09">Unit 09 (නවවන පාඩම)</option>
+                <option value="Unit 10">Unit 10 (දහවන පාඩම)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">පාඩමේ නම (Unit Title)</label>
+              <input type="text" id="unitTitleInput" onchange="saveUnitMeta()" placeholder="උදා: ශ්‍රී ලංකාවේ මුහුදුබඩ ප්‍රදේශ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">කාලය - මිනිත්තු (Time Limit)</label>
+              <input type="number" id="unitTimeInput" onchange="saveUnitMeta()" min="1" max="180" value="30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ඔබේ WhatsApp අංකය</label>
+              <input type="text" id="teacherWhatsappInput" onchange="saveTeacherWhatsapp()" value="0705341210" placeholder="0705341210" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200/70">
+            <div class="text-sm font-semibold text-slate-700">
+              එකතු කළ ප්‍රශ්න ගණන: <span id="questionCountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">0 / 100</span>
+              <span id="syncStatusText" class="ml-2 text-xs text-slate-500"></span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="syncCurrentUnitToCloud(true)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                ☁️ Supabase වෙත Save කරන්න
+              </button>
+              <button onclick="copyShareLink()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                🔗 ශිෂ්‍යයන්ට Link එක Copy කරන්න
+              </button>
+              <button onclick="clearCurrentUnitQuestions()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                🗑️ සියල්ල මකන්න
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direct Question & 4 Answers Input Box -->
+        <div class="glass-card rounded-2xl p-6 space-y-5 border-2 border-indigo-200">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-indigo-900">➕ නව ප්‍රශ්නයක් ඇතුළත් කරන්න</h3>
+            <span class="text-xs text-slate-500">නිවැරදි පිළිතුර ඉදිරියෙන් ඇති බොත්තම තෝරන්න</span>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">ප්‍රශ්නය (Question):</label>
+            <textarea id="qText" rows="2" placeholder="මෙතැන ඔබේ ප්‍රශ්නය ටයිප් කරන්න..." class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-base focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center gap-3">
+              <input type="radio" name="correctOpt" id="radio0" value="0" checked class="w-5 h-5 text-emerald-600 cursor-pointer" />
+              <div class="flex-1">
+                <label for="radio0" class="text-xs font-bold text-slate-500 cursor-pointer">1. Answer (පළමු පිළිතුර)</label>
+                <input type="text" id="opt0" placeholder="1 වන පිළිතුර ටයිප් කරන්න" class="w-full mt-1 px-3 py-1.5 rounded-lg border border-slate-200 text-sm focus:border-indigo-500 outline-none" />
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center gap-3">
+              <input type="radio" name="correctOpt" id="radio1" value="1" class="w-5 h-5 text-emerald-600 cursor-pointer" />
+              <div class="flex-1">
+                <label for="radio1" class="text-xs font-bold text-slate-500 cursor-pointer">2. Answer (දෙවන පිළිතුර)</label>
+                <input type="text" id="opt1" placeholder="2 වන පිළිතුර ටයිප් කරන්න" class="w-full mt-1 px-3 py-1.5 rounded-lg border border-slate-200 text-sm focus:border-indigo-500 outline-none" />
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center gap-3">
+              <input type="radio" name="correctOpt" id="radio2" value="2" class="w-5 h-5 text-emerald-600 cursor-pointer" />
+              <div class="flex-1">
+                <label for="radio2" class="text-xs font-bold text-slate-500 cursor-pointer">3. Answer (තෙවන පිළිතුර)</label>
+                <input type="text" id="opt2" placeholder="3 වන පිළිතුර ටයිප් කරන්න" class="w-full mt-1 px-3 py-1.5 rounded-lg border border-slate-200 text-sm focus:border-indigo-500 outline-none" />
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center gap-3">
+              <input type="radio" name="correctOpt" id="radio3" value="3" class="w-5 h-5 text-emerald-600 cursor-pointer" />
+              <div class="flex-1">
+                <label for="radio3" class="text-xs font-bold text-slate-500 cursor-pointer">4. Answer (සිව්වන පිළිතුර)</label>
+                <input type="text" id="opt3" placeholder="4 වන පිළිතුර ටයිප් කරන්න" class="w-full mt-1 px-3 py-1.5 rounded-lg border border-slate-200 text-sm focus:border-indigo-500 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <p class="text-xs text-emerald-700 font-medium">✅ රවුම (Radio Button) තෝරා ඇති පිළිතුර නිවැරදි පිළිතුර ලෙස සුරැකේ.</p>
+            <button onclick="addQuestion()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition">
+              + ප්‍රශ්නය එකතු කරන්න (Add Question)
+            </button>
+          </div>
+        </div>
+
+        <!-- List of Added Questions -->
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <h3 class="text-lg font-bold text-slate-800">ඇතුළත් කළ ප්‍රශ්න ලැයිස්තුව</h3>
+          <div id="creatorQuestionsList" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- TAB B: RESULTS & WHATSAPP VERIFIER -->
+      <div id="creatorResultsTab" class="hidden space-y-6">
+        <div class="glass-card rounded-2xl p-6 space-y-3 border-2 border-emerald-200">
+          <h3 class="text-lg font-bold text-emerald-900">🛡️ WhatsApp ලකුණු සත්‍යතාව පරීක්ෂා කිරීම (Verify Code)</h3>
+          <p class="text-xs text-slate-600">ශිෂ්‍යයා WhatsApp මගින් එවූ සම්පූර්ණ පණිවිඩය පහත කොටුවට Paste කර ලකුණු වෙනස් කර ඇත්දැයි පරීක්ෂා කරන්න.</p>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="verifyMsgInput" placeholder="ශිෂ්‍යයා එවූ WhatsApp මැසේජ් එක මෙතැන Paste කරන්න..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button onclick="verifyWhatsappMessage()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+              පරීක්ෂා කරන්න
+            </button>
+          </div>
+          <div id="verifyResultBanner" class="hidden p-3 rounded-xl text-sm font-bold"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-800">මෙම උපාංගයේ සටහන් වූ ප්‍රතිඵල</h3>
+            <button onclick="exportResultsCSV()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">
+              📥 CSV බාගත කරන්න
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+                  <th class="py-3 px-3">ශිෂ්‍යයාගේ නම</th>
+                  <th class="py-3 px-3">ශ්‍රේණිය / ඒකකය</th>
+                  <th class="py-3 px-3">ලකුණු</th>
+                  <th class="py-3 px-3">ප්‍රතිශතය</th>
+                  <th class="py-3 px-3">වේලාව</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: STUDENT NAME ENTRY -->
+    <section id="viewStudentStart" class="hidden max-w-lg mx-auto">
+      <div class="glass-card rounded-3xl p-8 text-center space-y-5">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl mx-auto">
+          📝
+        </div>
+        <div>
+          <span id="examStartBadge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">Grade 6 • Unit 01</span>
+          <h2 id="examStartTitle" class="text-2xl font-bold text-slate-800 mt-2">ඒකක පරීක්ෂණය</h2>
+          <p id="examStartMeta" class="text-sm text-slate-500 mt-1">ප්‍රශ්න 10 • කාලය: මිනිත්තු 15</p>
+        </div>
+
+        <div class="text-left space-y-2 pt-2">
+          <label class="block text-sm font-bold text-slate-700">ඔබේ සම්පූර්ණ නම ඇතුළත් කරන්න (අනිවාර්යයි):</label>
+          <input type="text" id="studentNameInput" placeholder="උදා: කසුන් පෙරේරා" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-base font-medium focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+
+        <button onclick="beginExam()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:opacity-95 text-white font-bold text-base shadow-lg transition">
+          විභාගය ආරම්භ කරන්න ▶
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ACTIVE EXAM -->
+    <section id="viewExamActive" class="hidden max-w-3xl mx-auto space-y-5">
+      <div class="glass-card rounded-2xl p-4 flex items-center justify-between sticky top-20 z-30 border border-indigo-200">
+        <div>
+          <p class="text-xs text-slate-500">ශිෂ්‍යයා: <strong id="activeStudentName" class="text-slate-800"></strong></p>
+          <p id="activeExamSubtitle" class="text-xs font-bold text-indigo-600"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-mono font-bold text-lg" id="examTimerDisplay">
+            00:00
+          </div>
+          <button onclick="submitExam(false)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">
+            Submit කරන්න
+          </button>
+        </div>
+      </div>
+
+      <div id="examQuestionsContainer" class="space-y-5"></div>
+
+      <div class="text-center pt-4 pb-10">
+        <button onclick="submitExam(false)" class="px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg shadow-xl transition">
+          ✅ පිළිතුරු Submit කර ලකුණු බලන්න
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 6: PENDING & CIRCULAR RESULT + MANDATORY WHATSAPP -->
+    <section id="viewExamResult" class="hidden max-w-lg mx-auto">
+      <div class="glass-card rounded-3xl p-8 text-center space-y-6">
+        <div id="pendingStateBox" class="py-10 space-y-4">
+          <div class="w-16 h-16 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto"></div>
+          <h3 class="text-xl font-bold text-slate-800">පිළිතුරු පරීක්ෂා වෙමින් පවතී (Pending)...</h3>
+          <p class="text-sm text-slate-500">කරුණාකර මොහොතක් රැඳී සිටින්න.</p>
+        </div>
+
+        <div id="finalResultBox" class="hidden space-y-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">පරීක්ෂණය අවසන්!</span>
+            <h2 id="resStudentName" class="text-2xl font-bold text-slate-800 mt-2"></h2>
+            <p id="resExamInfo" class="text-sm text-slate-500"></p>
+          </div>
+
+          <div class="py-2">
+            <svg viewBox="0 0 36 36" class="circular-chart">
+              <path class="circle-bg"
+                d="M18 2.0845
+                  a 15.9155 15.9155 0 0 1 0 31.831
+                  a 15.9155 15.9155 0 0 1 0 -31.831"
+              />
+              <path id="scoreCirclePath" class="circle" stroke="#4f46e5" stroke-dasharray="0, 100"
+                d="M18 2.0845
+                  a 15.9155 15.9155 0 0 1 0 31.831
+                  a 15.9155 15.9155 0 0 1 0 -31.831"
+              />
+              <text x="18" y="18.5" class="percentage" id="scorePercentText">0%</text>
+              <text x="18" y="23.5" class="score-sub" id="scoreFractionText">0 / 0</text>
+            </svg>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-medium">
+            ⚠️ ඔබේ ලකුණු ගුරුවරයාට ලැබීම සඳහා පහත <strong>WhatsApp බොත්තම අනිවාර්යයෙන්ම Click කර</strong> පණිවිඩය යවන්න.
+          </div>
+
+          <button onclick="sendResultViaWhatsapp()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg animate-pulse-slow flex items-center justify-center gap-2">
+            📲 ගුරුවරයාට ලකුණු යවන්න (Send via WhatsApp)
+          </button>
+
+          <button id="afterWhatsappHomeBtn" onclick="goHome()" disabled class="w-full py-3 rounded-xl bg-slate-200 text-slate-400 font-semibold text-sm cursor-not-allowed transition">
+            🔒 පළමුව ඉහත WhatsApp බොත්තම ඔබන්න
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Password Modal -->
+  <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-800">🔐 Creator Password ඇතුළත් කරන්න</h3>
+      <p class="text-xs text-slate-500">ප්‍රශ්න සැකසීමට අදාළ මුරපදය ඇතුළත් කරන්න (Default: 1234).</p>
+      <input type="password" id="creatorPasswordInput" placeholder="Password (1234)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closePasswordModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">අවලංගු කරන්න</button>
+        <button onclick="verifyCreatorPassword()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">පිවිසෙන්න</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-800">Siyena Academy • Smart Unit Exam</h3>
+      <p class="text-xs text-slate-500">ශිෂ්‍යයන්ට මෙම QR Code එක Scan කර වෙබ් අඩවියට පිවිසිය හැක.</p>
+      <img id="qrCodeImg" src="" alt="QR Code" class="w-48 h-48 mx-auto rounded-xl border border-slate-200 p-2" />
+      <button onclick="closeQrModal()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">වසන්න</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // SUPABASE & APP CONFIGURATION
+    // ==========================================
+    const SUPABASE_URL = "https://vejctacetfjscsovidhw.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZlamN0YWNldGZqc2Nzb3ZpZGh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDU1MDEsImV4cCI6MjExMjcyMTUwMX0.K5I0FakWDf5jstfHdc7ZDX2CJV1nbVgXD2VdT9Muxfg";
+
+    const CREATOR_PASS = "1234";
+    const DEFAULT_WHATSAPP = "0705341210";
+    const STORAGE_KEY = "smart_unit_exam_data_v2";
+    const RESULTS_KEY = "smart_unit_exam_results_v2";
+    const TEACHER_WA_KEY = "smart_unit_teacher_wa";
+
+    const GRADES = [
+      { id: 6, label: "6 ශ්‍රේණිය", sub: "Grade 06 • Online Unit Tests", color: "from-blue-500 to-indigo-600" },
+      { id: 7, label: "7 ශ්‍රේණිය", sub: "Grade 07 • Online Unit Tests", color: "from-indigo-500 to-violet-600" },
+      { id: 8, label: "8 ශ්‍රේණිය", sub: "Grade 08 • Online Unit Tests", color: "from-violet-500 to-purple-600" },
+      { id: 9, label: "9 ශ්‍රේණිය", sub: "Grade 09 • Online Unit Tests", color: "from-emerald-500 to-teal-600" },
+      { id: 10, label: "10 ශ්‍රේණිය", sub: "Grade 10 • Online Unit Tests", color: "from-amber-500 to-orange-600" },
+      { id: 11, label: "11 ශ්‍රේණිය", sub: "Grade 11 • O/L Unit Tests", color: "from-rose-500 to-pink-600" }
+    ];
+
+    let currentGrade = 6;
+    let currentUnit = "Unit 01";
+    let activeExamData = null;
+    let examTimerInterval = null;
+    let remainingSeconds = 0;
+    let latestSubmission = null;
+    let sharedWhatsappNumber = DEFAULT_WHATSAPP;
+
+    function isSupabaseConfigured() {
+      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY"));
+    }
+
+    function getSbHeaders() {
+      return {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates"
+      };
+    }
+
+    // ==========================================
+    // SUPABASE SYNC FUNCTIONS
+    // ==========================================
+    async function fetchGradeFromSupabase(gradeId) {
+      if (!isSupabaseConfigured()) return null;
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/unit_exams?grade=eq.${Number(gradeId)}&select=*`,
+          { headers: getSbHeaders() }
+        );
+        if (!res.ok) return null;
+        const rows = await res.json();
+        const store = getExamStore();
+        store[gradeId] = store[gradeId] || {};
+        rows.forEach(r => {
+          store[gradeId][r.unit] = {
+            title: r.title || r.unit,
+            timeMinutes: Number(r.time_minutes) || 30,
+            questions: Array.isArray(r.questions) ? r.questions : [],
+            wa: r.whatsapp || DEFAULT_WHATSAPP
+          };
+        });
+        saveExamStore(store);
+        return store[gradeId];
+      } catch (err) {
+        console.error("Supabase fetch error:", err);
+        return null;
+      }
+    }
+
+    async function syncUnitToSupabase(gradeId, unitName, showFeedback = false) {
+      const statusEl = document.getElementById("syncStatusText");
+      if (!isSupabaseConfigured()) {
+        if (statusEl) statusEl.textContent = "(Local Storage only — Add Supabase Key to sync live)";
+        if (showFeedback) alert("Supabase Key එක සකසා නොමැත.");
+        return false;
+      }
+
+      const store = getExamStore();
+      const unitObj = (store[gradeId] && store[gradeId][unitName]) || {
+        title: unitName,
+        timeMinutes: 30,
+        questions: [],
+        wa: getTeacherWhatsapp()
+      };
+
+      if (statusEl) statusEl.textContent = "⏳ Saving to Supabase...";
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/unit_exams?on_conflict=grade,unit`, {
+          method: "POST",
+          headers: getSbHeaders(),
+          body: JSON.stringify({
+            grade: Number(gradeId),
+            unit: unitName,
+            title: unitObj.title || unitName,
+            time_minutes: Number(unitObj.timeMinutes) || 30,
+            whatsapp: unitObj.wa || getTeacherWhatsapp(),
+            questions: unitObj.questions || [],
+            updated_at: new Date().toISOString()
+          })
+        });
+
+        if (res.ok) {
+          if (statusEl) statusEl.textContent = "✅ Saved Live to Supabase!";
+          if (showFeedback) alert("ප්‍රශ්න සාර්ථකව Supabase වෙත Live Save විය! දැන් ඕනෑම Phone එකකින් පෙනේ.");
+          return true;
+        } else {
+          const errText = await res.text();
+          if (statusEl) statusEl.textContent = `⚠️ Supabase Error (${res.status})`;
+          if (showFeedback) alert(`Supabase වෙත Save කිරීමේදී ගැටලුවක් ඇති විය (${res.status}): ${errText}`);
+          return false;
+        }
+      } catch (e) {
+        if (statusEl) statusEl.textContent = "⚠️ Network Error";
+        if (showFeedback) alert("අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න.");
+        return false;
+      }
+    }
+
+    function syncCurrentUnitToCloud(showFeedback = true) {
+      const unitName = document.getElementById("unitSelect").value;
+      saveUnitMeta(false);
+      return syncUnitToSupabase(currentGrade, unitName, showFeedback);
+    }
+
+    // ==========================================
+    // INITIALIZATION & URL LINK DECODING
+    // ==========================================
+    window.addEventListener("DOMContentLoaded", async () => {
+      const badge = document.getElementById("cloudStatusBadge");
+      if (!isSupabaseConfigured()) {
+        badge.textContent = "💾 Local Mode";
+        badge.className = "px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold";
+      }
+
+      const savedWa = localStorage.getItem(TEACHER_WA_KEY);
+      if (savedWa) {
+        sharedWhatsappNumber = savedWa;
+      } else {
+        localStorage.setItem(TEACHER_WA_KEY, DEFAULT_WHATSAPP);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const encodedQuiz = params.get("quiz");
+      if (encodedQuiz) {
+        try {
+          const decodedJson = decodeURIComponent(escape(atob(encodedQuiz)));
+          const payload = JSON.parse(decodedJson);
+          if (payload && payload.questions && payload.questions.length > 0) {
+            currentGrade = payload.grade || 6;
+            currentUnit = payload.unit || "Unit 01";
+            sharedWhatsappNumber = payload.wa || DEFAULT_WHATSAPP;
+            activeExamData = payload;
+            openStudentNameScreen(payload);
+            return;
+          }
+        } catch (e) {
+          console.error("Invalid shared link data", e);
+        }
+      }
+
+      if (isSupabaseConfigured()) {
+        await Promise.all(GRADES.map(g => fetchGradeFromSupabase(g.id)));
+      }
+      renderGradeGrid();
+    });
+
+    function getExamStore() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveExamStore(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getTeacherWhatsapp() {
+      return localStorage.getItem(TEACHER_WA_KEY) || DEFAULT_WHATSAPP;
+    }
+
+    function saveTeacherWhatsapp() {
+      const wa = document.getElementById("teacherWhatsappInput").value.trim() || DEFAULT_WHATSAPP;
+      localStorage.setItem(TEACHER_WA_KEY, wa);
+      const unitName = document.getElementById("unitSelect").value;
+      const store = getExamStore();
+      store[currentGrade] = store[currentGrade] || {};
+      store[currentGrade][unitName] = store[currentGrade][unitName] || { title: unitName, timeMinutes: 30, questions: [] };
+      store[currentGrade][unitName].wa = wa;
+      saveExamStore(store);
+    }
+
+    function hideAllViews() {
+      ["viewHome", "viewGradeMenu", "viewCreator", "viewStudentStart", "viewExamActive", "viewExamResult"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+    }
+
+    function goHome() {
+      if (examTimerInterval) clearInterval(examTimerInterval);
+      window.history.replaceState({}, document.title, window.location.pathname);
+      hideAllViews();
+      document.getElementById("viewHome").classList.remove("hidden");
+      document.getElementById("homeBtn").classList.add("hidden");
+      renderGradeGrid();
+    }
+
+    function openQrModal() {
+      const url = encodeURIComponent(window.location.href.split("?")[0]);
+      document.getElementById("qrCodeImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${url}`;
+      document.getElementById("qrModal").classList.remove("hidden");
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").classList.add("hidden");
+    }
+
+    // ==========================================
+    // GRADE 6 - 11 HOME GRID
+    // ==========================================
+    function renderGradeGrid() {
+      const grid = document.getElementById("gradeGrid");
+      const store = getExamStore();
+      grid.innerHTML = GRADES.map(g => {
+        const gradeData = store[g.id] || {};
+        const unitCount = Object.keys(gradeData).filter(u => (gradeData[u].questions || []).length > 0).length;
+        return `
+          <div onclick="selectGrade(${g.id})" class="glass-card rounded-2xl p-6 cursor-pointer hover:-translate-y-1 hover:shadow-xl transition group">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${g.color} text-white flex items-center justify-center font-bold text-xl shadow">
+                0${g.id > 9 ? '' : ''}${g.id}
+              </div>
+              <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
+                ${unitCount} Units Active
+              </span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 group-hover:text-indigo-600 transition">${g.label}</h3>
+            <p class="text-xs text-slate-500 mt-1">${g.sub}</p>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-indigo-600">
+              <span>පිවිසීමට ක්ලික් කරන්න</span>
+              <span>→</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function selectGrade(gradeId) {
+      currentGrade = gradeId;
+      hideAllViews();
+      document.getElementById("viewGradeMenu").classList.remove("hidden");
+      document.getElementById("homeBtn").classList.remove("hidden");
+      document.getElementById("studentUnitsBox").classList.add("hidden");
+
+      document.getElementById("selectedGradeBadge").textContent = `Grade ${gradeId}`;
+      document.getElementById("selectedGradeTitle").textContent = `${gradeId} ශ්‍රේණිය - ඒකක පරීක්ෂණ`;
+
+      await fetchGradeFromSupabase(gradeId);
+    }
+
+    // ==========================================
+    // CREATOR PASSWORD & DASHBOARD
+    // ==========================================
+    function promptCreatorPassword() {
+      document.getElementById("creatorPasswordInput").value = "";
+      document.getElementById("passwordModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("creatorPasswordInput").focus(), 100);
+    }
+
+    function closePasswordModal() {
+      document.getElementById("passwordModal").classList.add("hidden");
+    }
+
+    function verifyCreatorPassword() {
+      const val = document.getElementById("creatorPasswordInput").value.trim();
+      if (val === CREATOR_PASS) {
+        closePasswordModal();
+        openCreatorDashboard();
+      } else {
+        alert("වැරදි Password එකකි! නැවත උත්සාහ කරන්න.");
+      }
+    }
+
+    async function openCreatorDashboard() {
+      hideAllViews();
+      document.getElementById("viewCreator").classList.remove("hidden");
+      document.getElementById("creatorGradeHeading").textContent = `${currentGrade} ශ්‍රේණිය - ප්‍රශ්න සැකසීම`;
+      document.getElementById("teacherWhatsappInput").value = getTeacherWhatsapp();
+      switchCreatorTab("builder");
+      await fetchGradeFromSupabase(currentGrade);
+      loadUnitForCreator();
+    }
+
+    function exitCreator() {
+      selectGrade(currentGrade);
+    }
+
+    function switchCreatorTab(tab) {
+      const builderTab = document.getElementById("creatorBuilderTab");
+      const resultsTab = document.getElementById("creatorResultsTab");
+      const btnB = document.getElementById("tabBuilderBtn");
+      const btnR = document.getElementById("tabResultsBtn");
+
+      if (tab === "builder") {
+        builderTab.classList.remove("hidden");
+        resultsTab.classList.add("hidden");
+        btnB.className = "px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold shadow-sm";
+        btnR.className = "px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-sm font-semibold hover:bg-slate-50";
+      } else {
+        builderTab.classList.add("hidden");
+        resultsTab.classList.remove("hidden");
+        btnR.className = "px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold shadow-sm";
+        btnB.className = "px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 text-sm font-semibold hover:bg-slate-50";
+        renderResultsTable();
+      }
+    }
+
+    // ==========================================
+    // QUESTION BUILDER LOGIC
+    // ==========================================
+    function loadUnitForCreator() {
+      const unitName = document.getElementById("unitSelect").value;
+      currentUnit = unitName;
+      const store = getExamStore();
+      const unitObj = (store[currentGrade] && store[currentGrade][unitName]) || {
+        title: "",
+        timeMinutes: 30,
+        questions: []
+      };
+      document.getElementById("unitTitleInput").value = unitObj.title || "";
+      document.getElementById("unitTimeInput").value = unitObj.timeMinutes || 30;
+      renderCreatorQuestions();
+    }
+
+    function saveUnitMeta(autoSync = true) {
+      const unitName = document.getElementById("unitSelect").value;
+      const store = getExamStore();
+      store[currentGrade] = store[currentGrade] || {};
+      store[currentGrade][unitName] = store[currentGrade][unitName] || { questions: [] };
+      store[currentGrade][unitName].title = document.getElementById("unitTitleInput").value.trim() || unitName;
+      store[currentGrade][unitName].timeMinutes = Math.max(1, parseInt(document.getElementById("unitTimeInput").value, 10) || 30);
+      store[currentGrade][unitName].wa = getTeacherWhatsapp();
+      saveExamStore(store);
+      if (autoSync) syncUnitToSupabase(currentGrade, unitName, false);
+    }
+
+    function addQuestion() {
+      const qText = document.getElementById("qText").value.trim();
+      const opts = [0, 1, 2, 3].map(i => document.getElementById(`opt${i}`).value.trim());
+      const correctRadio = document.querySelector('input[name="correctOpt"]:checked');
+      const correctIndex = correctRadio ? parseInt(correctRadio.value, 10) : 0;
+
+      if (!qText) {
+        alert("කරුණාකර ප්‍රශ්නය ටයිප් කරන්න!");
+        return;
+      }
+      if (opts.some(o => !o)) {
+        alert("කරුණාකර පිළිතුරු 4ම ඇතුළත් කරන්න!");
+        return;
+      }
+
+      const unitName = document.getElementById("unitSelect").value;
+      const store = getExamStore();
+      store[currentGrade] = store[currentGrade] || {};
+      store[currentGrade][unitName] = store[currentGrade][unitName] || {
+        title: document.getElementById("unitTitleInput").value.trim() || unitName,
+        timeMinutes: parseInt(document.getElementById("unitTimeInput").value, 10) || 30,
+        questions: []
+      };
+
+      if (store[currentGrade][unitName].questions.length >= 100) {
+        alert("එක් Unit එකකට උපරිම ප්‍රශ්න 100ක් ඇතුළත් කළ හැක.");
+        return;
+      }
+
+      store[currentGrade][unitName].questions.push({
+        q: qText,
+        options: opts,
+        correct: correctIndex
+      });
+      store[currentGrade][unitName].title = document.getElementById("unitTitleInput").value.trim() || unitName;
+      store[currentGrade][unitName].timeMinutes = Math.max(1, parseInt(document.getElementById("unitTimeInput").value, 10) || 30);
+      store[currentGrade][unitName].wa = getTeacherWhatsapp();
+
+      saveExamStore(store);
+      syncUnitToSupabase(currentGrade, unitName, false);
+
+      document.getElementById("qText").value = "";
+      [0, 1, 2, 3].forEach(i => (document.getElementById(`opt${i}`).value = ""));
+      document.getElementById("radio0").checked = true;
+      renderCreatorQuestions();
+    }
+
+    function deleteQuestion(idx) {
+      const unitName = document.getElementById("unitSelect").value;
+      const store = getExamStore();
+      const qList = (store[currentGrade] && store[currentGrade][unitName] && store[currentGrade][unitName].questions) || [];
+      qList.splice(idx, 1);
+      saveExamStore(store);
+      syncUnitToSupabase(currentGrade, unitName, false);
+      renderCreatorQuestions();
+    }
+
+    function clearCurrentUnitQuestions() {
+      if (!confirm("මෙම Unit එකේ සියලුම ප්‍රශ්න මකා දැමීමට අවශ්‍යද?")) return;
+      const unitName = document.getElementById("unitSelect").value;
+      const store = getExamStore();
+      if (store[currentGrade] && store[currentGrade][unitName]) {
+        store[currentGrade][unitName].questions = [];
+        saveExamStore(store);
+        syncUnitToSupabase(currentGrade, unitName, false);
+      }
+      renderCreatorQuestions();
+    }
+
+    function renderCreatorQuestions() {
+      const unitName = document.getElementById("unitSelect").value;
+      const store = getExamStore();
+      const qList = (store[currentGrade] && store[currentGrade][unitName] && store[currentGrade][unitName].questions) || [];
+      document.getElementById("questionCountBadge").textContent = `${qList.length} / 100`;
+
+      const container = document.getElementById("creatorQuestionsList");
+      if (qList.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">තවම ප්‍රශ්න ඇතුළත් කර නොමැත.</p>`;
+        return;
+      }
+
+      container.innerHTML = qList.map((item, idx) => `
+        <div class="p-4 rounded-xl bg-white border border-slate-200 flex items-start justify-between gap-4">
+          <div class="space-y-1.5">
+            <p class="font-bold text-slate-800 text-sm">${idx + 1}. ${escapeHtml(item.q)}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+              ${item.options.map((opt, oIdx) => `
+                <div class="px-2.5 py-1 rounded-lg ${oIdx === item.correct ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200' : 'bg-slate-50 text-slate-600'}">
+                  (${oIdx + 1}) ${escapeHtml(opt)} ${oIdx === item.correct ? '✓' : ''}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <button onclick="deleteQuestion(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold shrink-0">
+            මකන්න
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function copyShareLink() {
+      const unitName = document.getElementById("unitSelect").value;
+      const store = getExamStore();
+      const unitObj = store[currentGrade] && store[currentGrade][unitName];
+      if (!unitObj || !unitObj.questions || unitObj.questions.length === 0) {
+        alert("කරුණාකර පළමුව ප්‍රශ්න එකතු කරන්න!");
+        return;
+      }
+      const payload = {
+        grade: currentGrade,
+        unit: unitName,
+        title: unitObj.title || unitName,
+        timeMinutes: unitObj.timeMinutes || 30,
+        wa: getTeacherWhatsapp(),
+        questions: unitObj.questions
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const baseUrl = window.location.href.split("?")[0];
+      const shareUrl = `${baseUrl}?quiz=${encoded}`;
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        alert("ශිෂ්‍යයන්ට යැවිය හැකි Link එක Copy විය! (Supabase Live Sync ද සක්‍රියයි).");
+      });
+    }
+
+    // ==========================================
+    // STUDENT MODE & EXAM FLOW
+    // ==========================================
+    async function openStudentUnitSelect() {
+      const box = document.getElementById("studentUnitsBox");
+      const list = document.getElementById("studentUnitList");
+      box.classList.remove("hidden");
+      list.innerHTML = `<p class="text-sm text-slate-500">පාඩම් Load වෙමින් පවතී...</p>`;
+
+      const gradeData = (await fetchGradeFromSupabase(currentGrade)) || (getExamStore()[currentGrade] || {});
+      const units = Object.keys(gradeData).filter(u => (gradeData[u].questions || []).length > 0);
+
+      if (units.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-500">මෙම ශ්‍රේණිය සඳහා තවම ප්‍රශ්න ඇතුළත් කර නොමැත.</p>`;
+        return;
+      }
+
+      list.innerHTML = units.map(u => {
+        const info = gradeData[u];
+        return `
+          <div onclick='startStudentUnit(${JSON.stringify(u)})' class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer transition flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-emerald-600">${u}</span>
+              <h4 class="font-bold text-slate-800">${escapeHtml(info.title || u)}</h4>
+              <p class="text-xs text-slate-500">${info.questions.length} Questions • ${info.timeMinutes || 30} Mins</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">ආරම්භ කරන්න →</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startStudentUnit(unitName) {
+      const store = getExamStore();
+      const info = store[currentGrade] && store[currentGrade][unitName];
+      if (!info || !info.questions || info.questions.length === 0) return;
+      sharedWhatsappNumber = info.wa || getTeacherWhatsapp();
+      activeExamData = {
+        grade: currentGrade,
+        unit: unitName,
+        title: info.title || unitName,
+        timeMinutes: info.timeMinutes || 30,
+        wa: sharedWhatsappNumber,
+        questions: info.questions
+      };
+      openStudentNameScreen(activeExamData);
+    }
+
+    function openStudentNameScreen(payload) {
+      hideAllViews();
+      document.getElementById("viewStudentStart").classList.remove("hidden");
+      document.getElementById("homeBtn").classList.remove("hidden");
+      document.getElementById("studentNameInput").value = "";
+      document.getElementById("examStartBadge").textContent = `Grade ${payload.grade} • ${payload.unit}`;
+      document.getElementById("examStartTitle").textContent = payload.title || payload.unit;
+      document.getElementById("examStartMeta").textContent = `ප්‍රශ්න ${payload.questions.length} • කාලය: මිනිත්තු ${payload.timeMinutes || 30}`;
+    }
+
+    function beginExam() {
+      const name = document.getElementById("studentNameInput").value.trim();
+      if (!name) {
+        alert("කරුණාකර ඔබේ සම්පූර්ණ නම ඇතුළත් කරන්න!");
+        return;
+      }
+      if (!activeExamData || !activeExamData.questions.length) return;
+
+      hideAllViews();
+      document.getElementById("viewExamActive").classList.remove("hidden");
+      document.getElementById("activeStudentName").textContent = name;
+      document.getElementById("activeExamSubtitle").textContent = `Grade ${activeExamData.grade} • ${activeExamData.unit} - ${activeExamData.title}`;
+
+      const qContainer = document.getElementById("examQuestionsContainer");
+      qContainer.innerHTML = activeExamData.questions.map((item, idx) => `
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <p class="font-bold text-slate-800 text-base">${idx + 1}. ${escapeHtml(item.q)}</p>
+          <div class="space-y-2.5">
+            ${item.options.map((opt, oIdx) => `
+              <label class="flex items-center gap-3 p-3.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer transition">
+                <input type="radio" name="ans_${idx}" value="${oIdx}" class="w-4 h-4 text-indigo-600" />
+                <span class="text-sm text-slate-700 font-medium">${escapeHtml(opt)}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      remainingSeconds = (Number(activeExamData.timeMinutes) || 30) * 60;
+      updateTimerDisplay();
+      if (examTimerInterval) clearInterval(examTimerInterval);
+      examTimerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateTimerDisplay();
+        if (remainingSeconds <= 0) {
+          clearInterval(examTimerInterval);
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+      const secs = Math.max(0, remainingSeconds) % 60;
+      document.getElementById("examTimerDisplay").textContent =
+        `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function generateVerifyCode(studentName, grade, unit, score, total) {
+      const raw = `${studentName}|${grade}|${unit}|${score}|${total}|SIYENA_VERIFIED`;
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+        hash |= 0;
+      }
+      return "SA-" + Math.abs(hash).toString(36).toUpperCase().slice(0, 6);
+    }
+
+    function submitExam(autoSubmitted) {
+      if (examTimerInterval) clearInterval(examTimerInterval);
+      const studentName = document.getElementById("activeStudentName").textContent.trim();
+      const qs = activeExamData.questions;
+      let score = 0;
+      qs.forEach((item, idx) => {
+        const picked = document.querySelector(`input[name="ans_${idx}"]:checked`);
+        if (picked && parseInt(picked.value, 10) === item.correct) {
+          score++;
+        }
+      });
+
+      const total = qs.length;
+      const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+      const verifyCode = generateVerifyCode(studentName, activeExamData.grade, activeExamData.unit, score, total);
+      const nowStr = new Date().toLocaleString("si-LK");
+
+      latestSubmission = {
+        studentName,
+        grade: activeExamData.grade,
+        unit: activeExamData.unit,
+        title: activeExamData.title,
+        score,
+        total,
+        pct,
+        verifyCode,
+        time: nowStr,
+        autoSubmitted
+      };
+
+      const savedResults = JSON.parse(localStorage.getItem(RESULTS_KEY) || "[]");
+      savedResults.unshift(latestSubmission);
+      localStorage.setItem(RESULTS_KEY, JSON.stringify(savedResults));
+
+      hideAllViews();
+      document.getElementById("viewExamResult").classList.remove("hidden");
+      document.getElementById("pendingStateBox").classList.remove("hidden");
+      document.getElementById("finalResultBox").classList.add("hidden");
+
+      const homeBtn = document.getElementById("afterWhatsappHomeBtn");
+      homeBtn.disabled = true;
+      homeBtn.className = "w-full py-3 rounded-xl bg-slate-200 text-slate-400 font-semibold text-sm cursor-not-allowed transition";
+      homeBtn.textContent = "🔒 පළමුව ඉහත WhatsApp බොත්තම ඔබන්න";
+
+      setTimeout(() => {
+        document.getElementById("pendingStateBox").classList.add("hidden");
+        document.getElementById("finalResultBox").classList.remove("hidden");
+        document.getElementById("resStudentName").textContent = studentName;
+        document.getElementById("resExamInfo").textContent = `Grade ${activeExamData.grade} • ${activeExamData.unit} (${activeExamData.title})`;
+
+        const color = pct >= 75 ? "#10b981" : pct >= 40 ? "#4f46e5" : "#ef4444";
+        const circle = document.getElementById("scoreCirclePath");
+        circle.setAttribute("stroke", color);
+        setTimeout(() => {
+          circle.setAttribute("stroke-dasharray", `${pct}, 100`);
+        }, 80);
+        document.getElementById("scorePercentText").textContent = `${pct}%`;
+        document.getElementById("scoreFractionText").textContent = `${score} / ${total}`;
+      }, 1200);
+    }
+
+    function sendResultViaWhatsapp() {
+      if (!latestSubmission) return;
+      const s = latestSubmission;
+      let rawPhone = (activeExamData && activeExamData.wa) || sharedWhatsappNumber || DEFAULT_WHATSAPP;
+      rawPhone = rawPhone.replace(/\D/g, "");
+      if (rawPhone.startsWith("0")) rawPhone = "94" + rawPhone.slice(1);
+
+      const msg =
+        `*Siyena Academy - Smart Unit Exam Result*\n` +
+        `👤 නම: ${s.studentName}\n` +
+        `📚 ශ්‍රේණිය: Grade ${s.grade} (${s.unit})\n` +
+        `🎯 ලකුණු: ${s.score} / ${s.total} (${s.pct}%)\n` +
+        `🕒 වේලාව: ${s.time}\n` +
+        `🛡️ Verify Code: *${s.verifyCode}*`;
+
+      const waUrl = `https://wa.me/${rawPhone}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, "_blank");
+
+      const homeBtn = document.getElementById("afterWhatsappHomeBtn");
+      homeBtn.disabled = false;
+      homeBtn.className = "w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer transition";
+      homeBtn.textContent = "✅ මුල් පිටුවට යන්න (Go Home)";
+    }
+
+    // ==========================================
+    // VERIFIER & RESULTS TABLE
+    // ==========================================
+    function verifyWhatsappMessage() {
+      const text = document.getElementById("verifyMsgInput").value.trim();
+      const banner = document.getElementById("verifyResultBanner");
+      banner.classList.remove("hidden");
+
+      const nameMatch = text.match(/නම:\s*(.+)/);
+      const gradeMatch = text.match(/ශ්‍රේණිය:\s*Grade\s*(\d+)\s*\((.+?)\)/);
+      const scoreMatch = text.match(/ලකුණු:\s*(\d+)\s*\/\s*(\d+)/);
+      const codeMatch = text.match(/Verify Code:\s*\*?(SA-[A-Z0-9]+)\*?/i);
+
+      if (!nameMatch || !gradeMatch || !scoreMatch || !codeMatch) {
+        banner.className = "p-3 rounded-xl text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200";
+        banner.textContent = "❌ පණිවිඩයේ විස්තර හඳුනාගත නොහැක (වෙනස් කර ඇති හෝ අසම්පූර්ණ පණිවිඩයකි).";
+        return;
+      }
+
+      const expectedCode = generateVerifyCode(
+        nameMatch[1].trim(),
+        gradeMatch[1].trim(),
+        gradeMatch[2].trim(),
+        parseInt(scoreMatch[1], 10),
+        parseInt(scoreMatch[2], 10)
+      );
+
+      if (codeMatch[1].toUpperCase() === expectedCode) {
+        banner.className = "p-3 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
+        banner.textContent = `✅ සත්‍ය ලකුණකි! (${nameMatch[1].trim()} - ${scoreMatch[1]}/${scoreMatch[2]})`;
+      } else {
+        banner.className = "p-3 rounded-xl text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200";
+        banner.textContent = "⚠️ අනතුරු ඇඟවීමයි! ලකුණු හෝ විස්තර වෙනස් කර ඇත (Verify Code නොගැළපේ).";
+      }
+    }
+
+    function renderResultsTable() {
+      const tbody = document.getElementById("resultsTableBody");
+      const rows = JSON.parse(localStorage.getItem(RESULTS_KEY) || "[]");
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">තවම ප්‍රතිඵල සටහන් වී නොමැත.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-3 px-3 font-semibold text-slate-800">${escapeHtml(r.studentName)}</td>
+          <td class="py-3 px-3 text-slate-600">Grade ${r.grade} • ${escapeHtml(r.unit)}</td>
+          <td class="py-3 px-3 font-bold text-indigo-600">${r.score} / ${r.total}</td>
+          <td class="py-3 px-3 font-semibold">${r.pct}%</td>
+          <td class="py-3 px-3 text-xs text-slate-500">${escapeHtml(r.time)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportResultsCSV() {
+      const rows = JSON.parse(localStorage.getItem(RESULTS_KEY) || "[]");
+      if (rows.length === 0) {
+        alert("Export කිරීමට ප්‍රතිඵල නොමැත.");
+        return;
+      }
+      const csvLines = [
+        "Student Name,Grade,Unit,Score,Total,Percentage,Verify Code,Time",
+        ...rows.map(r =>
+          `"${r.studentName.replace(/"/g, '""')}",Grade ${r.grade},"${r.unit}",${r.score},${r.total},${r.pct}%,${r.verifyCode},"${r.time}"`
+        )
+      ];
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `siyena_unit_exam_results_grade_${currentGrade}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
